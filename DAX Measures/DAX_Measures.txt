@@ -1,0 +1,29 @@
+DEFINE 
+---- MODEL MEASURES BEGIN ----
+## attried customer
+MEASURE 'Key Measures'[attried customer] = CALCULATE([Total No. of Customer],Finance_all[Attrition_Flag]="Attrited Customer")
+
+## Average Revenue per Customer
+MEASURE 'Key Measures'[Average Revenue per Customer] = DIVIDE([Total revenue],[Total No. of Customer])
+
+## Avg. Credit Limit 
+MEASURE 'Key Measures'[Avg. Credit Limit] = AVERAGE(info_all[Credit_Limit])
+
+## Avg_credit_utilization
+MEASURE 'Key Measures'[Avg_credit_utilization] = AVERAGE(info_all[Avg_Utilization_Ratio])
+
+## Churn %
+MEASURE 'Key Measures'[Churn %] = DIVIDE([attried customer],[Total No. of Customer])*100
+
+## Existing customer
+MEASURE 'Key Measures'[Existing customer] = CALCULATE([Total No. of Customer],Finance_all[Attrition_Flag]="Existing Customer")
+
+## Total No. of Customer
+MEASURE 'Key Measures'[Total No. of Customer] = DISTINCTCOUNT('Revenue Target'[CLIENTNUM])
+
+## Total revenue
+MEASURE 'Key Measures'[Total revenue] = SUM(Finance_all[Revenue])
+
+## Total target revenue
+MEASURE 'Key Measures'[Total target revenue] = SUM('Revenue Target'[Target Revenue])
+---- MODEL MEASURES END ----
