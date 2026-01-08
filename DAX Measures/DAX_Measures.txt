@@ -1,16 +1,11 @@
+
 DEFINE 
 ---- MODEL MEASURES BEGIN ----
 ## attried customer
 MEASURE 'Key Measures'[attried customer] = CALCULATE([Total No. of Customer],Finance_all[Attrition_Flag]="Attrited Customer")
 
-## Average Revenue per Customer
-MEASURE 'Key Measures'[Average Revenue per Customer] = DIVIDE([Total revenue],[Total No. of Customer])
-
-## Avg. Credit Limit 
+## Avg. Credit Limit
 MEASURE 'Key Measures'[Avg. Credit Limit] = AVERAGE(info_all[Credit_Limit])
-
-## Avg_credit_utilization
-MEASURE 'Key Measures'[Avg_credit_utilization] = AVERAGE(info_all[Avg_Utilization_Ratio])
 
 ## Churn %
 MEASURE 'Key Measures'[Churn %] = DIVIDE([attried customer],[Total No. of Customer])*100
@@ -18,12 +13,40 @@ MEASURE 'Key Measures'[Churn %] = DIVIDE([attried customer],[Total No. of Custom
 ## Existing customer
 MEASURE 'Key Measures'[Existing customer] = CALCULATE([Total No. of Customer],Finance_all[Attrition_Flag]="Existing Customer")
 
+## Overall Average Revenue
+MEASURE 'Key Measures'[Overall Average Revenue] = AVERAGE(Finance_all[Revenue])
+
+## Overall_Avg_credit_utilization
+MEASURE 'Key Measures'[Overall_Avg_credit_utilization] = AVERAGE(info_all[Avg_Utilization_Ratio])
+
 ## Total No. of Customer
 MEASURE 'Key Measures'[Total No. of Customer] = DISTINCTCOUNT('Revenue Target'[CLIENTNUM])
-
 ## Total revenue
 MEASURE 'Key Measures'[Total revenue] = SUM(Finance_all[Revenue])
-
 ## Total target revenue
 MEASURE 'Key Measures'[Total target revenue] = SUM('Revenue Target'[Target Revenue])
+
+## AvgRevenue(per customer)
+AvgRevenue(per customer) = CALCULATE(AVERAGE(Finance_all[Revenue]),ALLEXCEPT(Finance_all,Finance_all[CLIENTNUM]))
+
+## AvgUtilization
+AvgUtilization = CALCULATE(AVERAGE(info_all[Avg_Utilization_Ratio]),ALLEXCEPT(Finance_all,Finance_all[CLIENTNUM]))
+
+## Churn
+Churn = if(Finance_all[Attrition_Flag]="Attrited Customer",1,0)
+
+## Customer Segment 
+Customer Segment = 
+                VAR avgrevenue=Finance_all[AvgRevenue(per customer)] 
+                VAR avgutilization=Finance_all[AvgUtilization]
+                VAR overallavg=[Overall Average Revenue]
+    RETURN
+    SWITCH(TRUE(),avgrevenue>= overallavg && avgutilization<= 0.30,"High Value - Low Risk",
+    avgrevenue>= overallavg && avgutilization > 0.30,"High Value-High Risk",
+    avgrevenue < overallavg && avgutilization<= 0.30,"Low Value - Low Risk", 
+    "Low Value - High Risk")
+
 ---- MODEL MEASURES END ----
+
+
+
